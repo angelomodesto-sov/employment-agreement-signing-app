@@ -651,6 +651,8 @@ function buildPdf(r){
   function footer(){ doc.setFont('times','normal'); doc.setFontSize(9); doc.text('Page '+page, W/2, H-30, {align:'center'}); doc.setFontSize(size); }
   function newPage(){ footer(); doc.addPage(); page++; y=M; }
   function need(h){ if(y+h>H-M) newPage(); }
+  // width as printed: jsPDF measures with kerning but prints without it, so add up letters one by one
+  function tw(s){ var w=0; for(var i=0;i<s.length;i++) w+=doc.getTextWidth(s.charAt(i)); return w; }
   function words(parts){
     var out=[]; parts.forEach(function(p){ p.text.split(/\s+/).filter(Boolean).forEach(function(w){ out.push({w:w,bold:p.bold}); }); }); return out;
   }
@@ -660,12 +662,12 @@ function buildPdf(r){
     doc.setFontSize(size);
     function flush(){
       need(LH); var x=M+indent;
-      line.forEach(function(t){ doc.setFont('times', t.bold?'bold':'normal'); doc.text(t.w, x, y); x+=doc.getTextWidth(t.w)+doc.getTextWidth(' '); });
+      line.forEach(function(t){ doc.setFont('times', t.bold?'bold':'normal'); doc.text(t.w, x, y); x+=tw(t.w)+doc.getTextWidth(' '); });
       y+=LH; line=[]; lw=0;
     }
     toks.forEach(function(t){
       doc.setFont('times', t.bold?'bold':'normal');
-      var w=doc.getTextWidth(t.w), sp=doc.getTextWidth(' ');
+      var w=tw(t.w), sp=doc.getTextWidth(' ');
       if(line.length && lw+sp+w>maxW-indent){ flush(); }
       lw += (line.length?sp:0)+w; line.push(t);
     });
